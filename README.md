@@ -65,7 +65,8 @@ Lean and Mathlib are pinned to 4.24.0. The first build needs network access and 
 The audit prints the theorem and its axiom dependencies. For both `XorDiamonds.component_substitution` and `XorDiamonds.exact_substitution`, the expected list is `[propext, Classical.choice, Quot.sound]`.
 
 ## Where to start reading
-
+- [Mathematical proof](XOR-inheritance.md)
+- [Standalone Python verifier](verify_inheritance.py)
 - [Definitions](XorDiamonds/Definitions.lean) and [the main theorem](XorDiamonds/MainTheorem.lean)
 - [Finite reduction](XorDiamonds/FiniteReduction.lean) and [local certificate](XorDiamonds/LocalCertificate.lean)
 - [No mergers](XorDiamonds/NoMerger.lean) and [global counts](XorDiamonds/PhysicalBalance.lean)

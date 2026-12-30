@@ -1,7 +1,14 @@
 # Inherited components in modular XOR arrays
 
-**Research note for review · Raúl’s Modular XOR Diamonds project**  
-Prepared with ChatGPT, incorporating feedback supplied from Claude. This is a proposed computer-assisted proof. No priority claim or independent peer review is implied.
+**Expository note · Modular XOR Diamonds**
+
+The theorem stated below has been formalised and checked in Lean 4. See [the final theorem](XorDiamonds/MainTheorem.lean) and [build instructions](README.md#verify-the-proof). No claim of originality or independent peer review is made.
+
+Raúl initiated the project and explored the patterns in code. ChatGPT helped develop the argument and wrote the note and Python verifier. Claude contributed review comments and test reports. Codex developed the Lean formalisation.
+
+**Two ways to check the argument.** The [Python verifier](verify_inheritance.py) checks template coverage for the five representative moduli, floods the local patches, and checks their occupied sites and counting corrections. The run at d = 1009 tests generated patches only. It is an extra check outside the finite reduction.
+
+The Lean proof also covers X isolation, the binary relations, the finite reduction and global composition. It does not depend on running the Python script.
 
 ## 1. Statement
 
@@ -19,7 +26,7 @@ Use x increasing to the right and y increasing downwards. Zeros are live. Two di
 
 Replace each site (x,y) of R by the complete tile (Bx+u,By+v), 0 ≤ u,v < B, keeping the global coordinate origin. Evaluate the same r on the resulting rectangle.
 
-**Claim.** All samples (Bx,By) for (x,y) in C belong to one fine component C′, which contains no samples from other components. Its counts satisfy
+**Theorem.** All samples (Bx,By) for (x,y) in C belong to one fine component C′, which contains no samples from other components. Its counts satisfy
 
     P′ = 2BP + 2E − 4D
     E′ = 4BP + 9E − 12D
@@ -62,6 +69,8 @@ This is an over-approximation. No converse about realisability is needed. A side
 
 At each vertex of the tiling take the nearest 3 × 3 pixel corner of each incident tile, omitting absent tiles. Call their union the vertex patch. In inward offsets i,j from the corner, the label is the tile value plus σ(i XOR j), with σ = +1 in NW and SE and −1 in NE and SW. This follows by complementing exactly one coordinate in the latter quadrants.
 
+An interior vertex meets four tiles. On a straight boundary of the rectangle it meets two tiles sharing a side, and at a corner it meets one. These are precisely the full, side and singleton cases. A rectangular crop cannot produce a three-tile vertex.
+
 The verifier floods from all incident zero-tile corners inside the patch. It establishes these statements for singles, sides and full squares.
 
 * A singleton contributes its three X pixels for a zero tile and nothing otherwise.
@@ -100,13 +109,19 @@ Suppose a live path first leaves U. If the last site inside is an X pixel, Secti
 
 Patches of distinct vertices are disjoint because each extends only three pixels into a tile and B ≥ 8. Thus each additional term belongs to exactly one patch. Conversely, restricting U to a patch gives precisely its certified flood by Section 4 and separation from other vertices. Subtracting the singleton counts there removes exactly its wholly internal baseline terms. Baseline terms straddling a patch rim stay in the original list and are never subtracted or re-added. This establishes additivity without any hypothesis about the topology of C or about telescoping over arbitrary crops.
 
-Sum the two ends of each eligible side to obtain (2,9,1). Each special square gives exactly one corrected vertex. Adding P(2B,4B,B), E(2,9,1) and D(−4,−12,−1) proves the stated formula subject to the finite certificate.
+For a fixed eligible side, the nonzero tile has the same label b at both ends. Moving along the side from one vertex to the other reverses exactly one local coordinate, so σ changes sign. Since b is +1 or −1 and these residues are distinct, exactly one end satisfies b = −σ. Thus the two ends contribute (2,8,1) + (0,1,0) = (2,9,1). Each special square gives exactly one corrected vertex. Adding P(2B,4B,B), E(2,9,1) and D(−4,−12,−1) proves the stated formula subject to the finite certificate.
 
 ## 6. Reproduction and limits
 
 Run `python3 verify_inheritance.py` with Python 3.9+ and assertions enabled. The complete source is included below. The checker enumerates all four labels independently for the five required moduli and asserts that filtering by the three relations and the zero condition gives exactly the template set. Expected counts for 5, 7, 9, 11, 13 and 1009 are respectively 37, 57, 77, 97, 117 and 10,077.
 
-For a negative control remove (t,−1) from the template generator. The independent coverage check must fail. At d=5 the window (3,2,4,0) occurs at coarse origin (0,3) and is lost by this change. A successful loop over the remaining windows alone would miss the omission.
+**Negative control.** In a temporary copy, remove `,(t,-1)` from the generator’s list of pairs. At d = 5 this removes six of the 37 windows. One missing window, (3,2,4,0), occurs at (x,y) = (0,3). The local tests alone still pass on the remaining 31 windows. The separate coverage assertion rejects the shortened list before the flood tests begin. This checks that the verifier detects an omitted family as well as errors within a tested patch.
+
+Reproduce the control in a POSIX shell without editing the original file. The expected result is an assertion failure labelled `coverage` at d = 5.
+
+```sh
+sed 's/,(t,-1)]/]/' verify_inheritance.py | python3 -
+```
 
 The proof is for minimal B and odd d ≥ 5. Modulo three the attachment can escape. On [0,8)² the origin component has counts (20,56,11), predicting 228 pixels at ×4 under the excluded formula, whereas the direct count is 256. No conclusion about a continuum dimension is needed here.
 

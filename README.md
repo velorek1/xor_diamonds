@@ -58,6 +58,7 @@ elan toolchain install leanprover/lean4:v4.24.0
 lake exe cache get
 lake build
 lake env lean -t0 Audit.lean
+lake env lean -t0 Pond.lean
 ```
 
 Lean and Mathlib are pinned to 4.24.0. The first build needs network access and disk space for dependencies. The cache command downloads precompiled dependencies and can be skipped if building them locally.

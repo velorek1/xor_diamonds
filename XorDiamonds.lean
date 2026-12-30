@@ -1,0 +1,2 @@
+import XorDiamonds.MainTheorem
+import XorDiamonds.Counterexample

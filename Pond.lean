@@ -1,6 +1,6 @@
 import XorDiamonds
 
-/- A concrete instance of the universal theorem.
+/- A concrete application of the universal theorem.
    From the built project root run: lake env lean -t0 Pond.lean
    Rectangles have exclusive upper bounds. -/
 namespace XorDiamonds.Pond
@@ -64,11 +64,11 @@ theorem two_steps :
   · rw [cg,cf,initial]; decide
   · rw [initial]; decide
 
-/-- The population predicted in the blog after a third enlargement. -/
+/-- All three counts after the third enlargement. -/
 theorem third_step :
     ∃ H, Component 5 (scale.fine (scale.fine (scale.fine crop))) H ∧
       (∀ p, sample 4096 p ∈ H ↔ p ∈ ring) ∧
-      (counts 5 (scale.fine (scale.fine (scale.fine crop))) H).P = 344480 := by
+      counts 5 (scale.fine (scale.fine (scale.fine crop))) H = ⟨344480,782280,177380⟩ := by
   obtain ⟨_,G,_,hg,_,sg,_,cg,_⟩ := two_steps
   obtain ⟨H,⟨hh,sh,ch⟩,_⟩ := exact_substitution scale (by decide) ⟨2,rfl⟩ hg
   refine ⟨H,hh,?_,?_⟩
@@ -79,6 +79,32 @@ theorem third_step :
     rw [h,sh,sg]
   · rw [ch,cg]; decide
 
+/-- The direct enlargement uses the same absolute coordinates as two refinements. -/
+theorem same_crop :
+    scale.fine (scale.fine crop) = crop.enlarge 256 (by decide) := by
+  rfl
+
+/-- Even one sample determines the component. Its population contradicts
+    the proposed single update at 256, although 256 is 1 modulo 5. -/
+theorem nonminimal_fails :
+    256 % 5 = 1 ∧
+    ∃ G, Component 5 (crop.enlarge 256 (by decide)) G ∧
+      (∀ p, sample 256 p ∈ G ↔ p ∈ ring) ∧
+      counts 5 (crop.enlarge 256 (by decide)) G = ⟨9984,22776,5140⟩ ∧
+      ∀ F, Component 5 (crop.enlarge 256 (by decide)) F →
+        sample 256 (27,2) ∈ F →
+        (counts 5 (crop.enlarge 256 (by decide)) F).P ≠
+          (update 256 (counts 5 crop ring)).P := by
+  rw [← same_crop]
+  obtain ⟨_,G,_,hg,_,sg,_,cg,bad⟩ := two_steps
+  refine ⟨by decide,G,hg,sg,cg,?_⟩
+  intro F hf hp
+  have heq : F = G := hf.equal hg hp ((sg (27,2)).mpr (by decide))
+  rw [heq,cg,bad]
+  decide
+
+#print axioms same_crop
+#print axioms nonminimal_fails
 #print axioms third_step
 #print axioms parent
 #print axioms initial

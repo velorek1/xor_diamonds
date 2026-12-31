@@ -1,0 +1,370 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=26mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,color,fancyhdr}
+\definecolor{sea}{rgb}{0,0.38,0.38}
+\definecolor{navy}{rgb}{0.06,0.18,0.26}
+\usepackage[colorlinks=true,urlcolor=sea,citecolor=sea,linkcolor=sea,pdftitle={Component Inheritance and Exact Counting Laws in Modular XOR Arrays},pdfauthor={Raul Sanguiao}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{sea}MODULAR XOR ARRAYS}
+\fancyhead[R]{\footnotesize\sffamily R. Sanguiao}
+\fancyfoot[L]{\footnotesize\sffamily Preprint for review \quad / \quad 31 December 2026}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\newcommand{\sect}[1]{\refstepcounter{section}\pdfbookmark[1]{#1}{sec\thesection}\par\medskip{\Large\bfseries\color{navy}\thesection\quad #1}\par\smallskip}
+\newcommand{\lead}[1]{\par\smallskip{\bfseries\color{sea}#1.}\enspace}
+\newcommand{\captext}[2]{\par{\small\textbf{Figure #1.} #2\par}}
+\newcommand{\xx}{\mathbin{\oplus}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\repo}{https://github.com/velorek1/xor_diamonds}
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+{\sffamily\small\color{sea} PREPRINT FOR REVIEW \hfill 31 DECEMBER 2026}\par
+{\color{sea}\hrule}\vspace{14pt}
+{\fontsize{23}{26}\selectfont\bfseries\color{navy}Component Inheritance and Exact\\Counting Laws in Modular XOR Arrays\par}
+\vspace{5pt}
+{\large Ra\'ul Sanguiao}\hfill\href{\repo}{\small\sffamily Code and Lean 4 proof}\par
+\bigskip
+\textbf{Abstract.}
+Colour a lattice site $(x,y)$ when its bitwise XOR is divisible by $d$.
+Which connected shapes survive when the same rule is evaluated on a finer grid?
+For every odd $d\ge5$, set $B=2^{\operatorname{ord}_d(2)}$.
+In any finite rectangular crop of the nonnegative lattice, each eight-connected
+component has a unique descendant under refinement by $B$. Sampling the
+descendant at multiples of $B$ recovers precisely the parent.
+Its size, a contact count and a count of two types of unit squares evolve
+by a $3\times3$ integer matrix that depends only on $B$.
+The proof isolates two diagonals in each live tile and reduces all interactions
+to finite checks at tile corners. We give counterexamples for modulus three
+and for substituting a larger congruent scale into the matrix.
+The theorem and both counterexamples have been formalised in Lean~4.
+
+\sect{From an image to a component}
+Start with the eight cells on the left of Figure~1. Multiply both coordinate
+bounds of the crop by 16 and apply the same pixel test again. Following
+the connected set through just one scaled point gives 288 cells, then
+9,984. What prevents that set from joining a neighbouring shape, and
+how can its next size be calculated without drawing it?
+\par\medskip
+\includegraphics[width=\linewidth]{ring.pdf}
+\captext{1}{The component through $(27,2)$ for $d=5$ and its first two descendants.
+Each panel shows the whole scaled crop at the same printed width.
+Teal marks the tracked sites. Other live sites are shown in grey in the middle panel
+and omitted at right. Fine marks at right are enlarged for legibility.}
+
+Modular XOR images appear in recreational graphics \cite{bum,kleppe}.
+The array itself has a short description by a finite automaton \cite{as}.
+Read the two binary coordinates in parallel, padding on the left with zeros.
+For each digit pair $(i,j)$, replace the current residue $a$, initially zero,
+by $2a+(i\xx j)$ modulo $d$. This determines the label of any individual
+site. Connectivity asks a further question about paths of arbitrary length.
+The result below answers it for the components that contain scaled samples.
+\newpage
+\sect{The component substitution theorem}
+Write $\N=\{0,1,\ldots\}$. In the rectangle
+$R=[l,r)\times[t,b)\subset\N^2$ of integer sites, take $l<r$ and $t<b$.
+Coordinates increase to the right and down. Define
+\[
+  \rho(x,y)=(x\xx y)\bmod d,\qquad
+  L_R=\{p\in R:\rho(p)=0\}.
+\]
+All labels are in $\Z/d\Z$. Two distinct sites of $L_R$ are adjacent if
+their Chebyshev distance is one. A component is a nonempty maximal
+connected subset of $L_R$. Paths, edges and squares stay inside $R$.
+There is no wrapping or relabelling at a crop boundary.
+
+\lead{Three counts} For a component $C$ let $v_R(C)=(P,E,D)^{\mathsf T}$.
+Here $P=|C|$. The count $E$ records horizontal and vertical unit edges
+from $C$ to a site labelled $1$ or $-1$, once per edge. The count $D$
+records unit squares with both zeros in $C$ and labels arranged as
+\[
+ \begin{pmatrix}0&1\\1&0\end{pmatrix}
+ \quad\text{or}\quad
+ \begin{pmatrix}-1&0\\0&-1\end{pmatrix}.
+\]
+Each square is counted once, at its top left. The use of four directions
+for $E$ and eight for connectivity is essential to these definitions.
+
+\lead{Refinement} Let $m=\operatorname{ord}_d(2)$ be the least positive
+integer with $2^m\equiv1\pmod d$ and put $B=2^m$. Replace $R$ by
+$R_B=[Bl,Br)\times[Bt,Bb)$ and write $s_B(x,y)=(Bx,By)$.
+Retain absolute coordinates when evaluating $\rho$ on $R_B$.
+
+\medskip{\color{sea}\hrule}\smallskip
+\textbf{Theorem 1.} \emph{For every odd $d\ge5$, every such rectangle $R$
+and each component $C$ in $R$, there is a unique component $C'$ in
+$R_B$ satisfying}
+\begin{equation}
+ \forall p\in\N^2,\qquad s_B(p)\in C'\ \Longleftrightarrow\ p\in C .
+ \label{samples}
+\end{equation}
+\emph{Its counts satisfy}
+\begin{equation}
+ v_{R_B}(C')=M_B v_R(C),\qquad
+ M_B=\begin{pmatrix}2B&2&-4\\4B&9&-12\\B&1&-1\end{pmatrix}.
+ \label{matrix}
+\end{equation}
+{\color{sea}\hrule}\medskip
+In particular, two different components cannot acquire a common descendant.
+Fine components containing no samples are outside the statement.
+The input to the matrix includes information about the surroundings of $C$
+through $E$ and $D$. A change in the crop can change these counts.
+
+\lead{A scalar consequence} Iterate the refinement with fixed $d$.
+Expansion of $\det(zI-M_B)$ gives
+$z^3-(2B+8)z^2+(12B+3)z-10B$.
+By Cayley--Hamilton each of the three count sequences $u_n$ satisfies
+\begin{equation}
+ u_{n+3}=(2B+8)u_{n+2}-(12B+3)u_{n+1}+10B u_n .
+ \label{rec}
+\end{equation}
+In particular $d=5$ and $d=15$ give the same recurrence since both orders
+are four. Their initial counts can differ.
+
+\lead{Example} With $R=[0,1)^2$, both moduli have initial vector $(1,0,0)$ and
+give the successive populations $1,32,1\,088,37\,440$ in squares of side
+$1,16,256,4096$. Already at side 16 the two arrays have different numbers
+of live sites. Each XOR value from 0 to 15 occurs 16 times, so there are 64 live sites
+for $d=5$ and 32 for $d=15$. The component through the origin has 32
+sites in both. This illustrates why total density cannot substitute for
+component size.
+\newpage
+\sect{Inside a tile and across a vertex}
+Since $d$ divides $2^m-1$ and $d\ge5$, necessarily $m\ge3$ and
+$B\ge8$. A site of label $a$ generates a $B\times B$ tile. Splitting the high and
+low binary digits gives, for $0\le u,v<B$,
+\begin{equation}
+ \rho(Bx+u,By+v)=B(x\xx y)+(u\xx v)=a+(u\xx v)
+ \quad\text{in }\Z/d\Z .
+ \label{tile}
+\end{equation}
+Reflecting one local coordinate complements its $m$ bits. Consequently
+$(B-1-u)\xx v=B-1-(u\xx v)$, so the low contribution changes sign.
+
+\lead{Lemma 1 (isolated diagonals)} In a zero tile the union $X$ of its
+two diagonals is an entire live component within that tile. Its internal
+counts are $(2B,4B,B)$.
+
+\emph{Proof.} The two diagonals have XOR values $0$ and $B-1$. They
+are disjoint because $B$ is even, and touch at the central crossing.
+A neighbour of the main diagonal has coordinate difference at most two.
+For difference one, the XOR of consecutive integers is $2^k-1$ where
+$k$ is one plus the number of trailing ones of the smaller integer.
+Here $1\le k\le m$. Divisibility by $d$ forces $k=m$, placing the two
+coordinates at $B/2-1$ and $B/2$, on the opposite diagonal.
+For difference two, removal of the common low bit gives
+$2(2^k-1)$ with $1\le k<m$. This cannot vanish modulo the odd $d$.
+Reflection proves isolation along the other diagonal.
+
+Only difference one enters the contact count along the main diagonal.
+The equality $2^k-1\equiv1$ forces $m\mid(k-1)$ and hence $k=1$.
+Equality to $-1$ is impossible. Each site therefore has exactly two
+internal contacts, obtained by toggling the low bit of either coordinate.
+Reflection accounts for the other arm, giving $4B$ contacts.
+
+Consecutive main-diagonal sites form a counted square exactly when the
+smaller index is even. This gives $B/2$ squares on each arm. The two
+arms have opposite parity of $u+v$, so no diagonal pair of a unit square
+can have one endpoint on each. This proves the count.\hfill$\square$
+
+\lead{Lemma 2 (coarse windows)} A coarse square with labels
+$\left(\begin{smallmatrix}a&b\\c&e\end{smallmatrix}\right)$ satisfies at least one relation
+\begin{equation}
+ (a=e,\ b=c),\qquad (b=a-1,\ e=c+1),\qquad
+ (c=a-1,\ e=b+1).
+ \label{relations}
+\end{equation}
+\emph{Proof.} Increasing $x$ and $y$ toggles masks $2^k-1$ and $2^h-1$.
+Equal masks give the first relation. For $k<h$, the low $k$ bits of $x$
+are a zero followed by $k-1$ ones, and those of $y$ are all ones.
+Thus the low part of $x\xx y$ is $2^{k-1}$. Flipping it changes its
+value to $2^{k-1}-1$. In the next row the longer mask has already
+complemented these bits, so the change is reversed. The other inequality
+gives the transpose.\hfill$\square$
+
+If a zero occurs, the first relation gives $(0,t,t,0)$ or $(t,0,0,t)$ in
+row order. The second gives $(a,a-1,c,c+1)$ with $(a,c)$ among
+$(0,t),(1,t),(t,0),(t,-1)$. Their four transposes complete the list.
+For example, the four possibilities in the second relation follow by
+setting one of $a,a-1,c,c+1$ to zero in turn.
+The parameter $t$ ranges over residues. These ten families may include
+windows that never occur, which is harmless for the next check.
+\newpage
+\sect{A finite calculation at tile corners}
+At a vertex take the nearest $3\times3$ corner of every incident tile.
+A rectangular crop leaves one, two or four corners. In each quadrant
+measure offsets $i,j\in\{0,1,2\}$ inward from its corner site. Equation
+\eqref{tile} gives the label $a+\sigma(i\xx j)$, where the signs in row
+order are $(+,-,-,+)$ by reflection. Start at the corner sites of all
+incident zero tiles. Repeatedly include every live eight-neighbour in the
+patch until the set stops changing. Call this set the flood.
+
+\lead{Lemma 3 (vertex calculation)} A single zero corner gives its three
+diagonal sites. A single nonzero corner gives none. For two corners
+sharing a side, their floods acquire exactly one extra pair
+$(0,1),(1,0)$ in the nonzero tile if the other tile is zero and the nonzero
+label is $-\sigma$ in its own quadrant. Otherwise they acquire nothing.
+The four-corner flood is the union of the four side floods.
+\par\smallskip
+\centerline{\includegraphics[width=.90\linewidth]{vertex.pdf}}
+\captext{2}{At a vertex (dark dot), teal sites belong to zero-tile diagonals.
+Orange sites form attachment pairs. The centre shows labels $(0,1)$ above
+the vertex. The right panel has labels $(0,1,1,0)$ in row order.}
+
+Count only terms supported entirely inside the patch, testing contacts
+against all labels there. For each side subtract the two singleton counts.
+For a full patch subtract all singleton counts and the four resulting side
+increments. The respective differences are as follows.
+\begin{center}\small
+\begin{tabular}{lrrr}\hline
+Contribution & $\Delta P$ & $\Delta E$ & $\Delta D$\\\hline
+Side end without a qualifying contact &0&0&0\\
+Eligible end without attachment &0&1&0\\
+Eligible end with attachment &2&8&1\\
+Full patch correction for either $D$ pattern &$-4$&$-12$&$-1$\\
+All other full patch corrections &0&0&0\\\hline
+\end{tabular}
+\end{center}
+For example, the four attaching ends at the right of Figure~2 predict
+$(8,32,4)$ if counted separately. The two pairs are each counted twice.
+The actual increment is $(4,20,3)$, including the central square. The
+difference gives the negative row of the table.
+
+\emph{Verification.} Enumerate the ten families of Section~3. For each
+tuple, run the flood on its singletons, sides and full patch. Compare the
+resulting sets with the unions just described, then count edges and
+squares directly and subtract as above. Sides with a zero and an arbitrary
+neighbour occur among restrictions of the first two families. Without a
+zero the flood is empty. The executable check \cite{repo} independently
+enumerates all quadruples satisfying \eqref{relations} with a zero. For
+$d=5,7,9,11,13$ it gives respectively $37,57,77,97,117$ distinct windows.
+
+These five moduli suffice. Every label tested is $c$ or $t+c$ with
+$|c|\le4$, since $i\xx j\le3$. Each test compares a label with $s$ in
+$\{-1,0,1\}$, including the two separate sign tests in $D$. For $d\ge13$
+constant comparisons are ordinary equalities. Variable tests ask whether
+$t\equiv s-c$, with eleven distinct possibilities from $-5$ to $5$, or
+none of them. All twelve cases occur for $d=13$. Thus the same decisions
+hold for every larger odd modulus.\hfill$\square$
+\newpage
+\sect{From local counts to a whole component}
+\lead{Proof of Theorem 1} Let $U$ be the union of the diagonal sets $X$
+in tiles of $C$ and the attachment pairs from Lemma~3 anchored to these
+tiles. Count a pair only once. The $X$ sets in adjacent tiles touch at their
+corners, even across a diagonal adjacency. Each pair touches its anchor.
+At any vertex, all incident zero tiles belong to the same coarse component,
+since any two are eight-neighbours. Thus $U$ is connected.
+
+\textit{Closure.} Suppose a live path first leaves $U$. If its last site
+in $U$ lies on an $X$, Lemma~1 excludes an exit inside its tile.
+Only corners of $X$ meet the tile boundary. All neighbours of such a
+corner lie in the corresponding vertex patch. If the last site belongs to
+a pair, both inward offsets are at most one, so the same containment
+holds. In either case the flood already includes the next site. By
+Lemma~3 all anchors of that flood belong to $C$, contradicting the exit.
+Distinct patches cannot overlap since $B\ge8$ and each extends only
+three sites into a tile. This also covers boundary vertices.
+
+Hence $U$ is a component. Every sample is the upper left site of its own
+tile. A sample is live precisely when its tile is zero, and pairs occur only
+in nonzero tiles. This proves \eqref{samples}. Uniqueness follows because
+$C$ is nonempty and components sharing a sample coincide.
+
+\textit{Counting without duplication.} Begin with the internal counts
+of the $P$ diagonal sets. Those contacts and squares persist. Every new
+site is in a pair. An added edge or square containing a pair site lies
+wholly in its patch. Any other added term must cross a tile boundary,
+since its live endpoints lie on the diagonals. Such an endpoint is a tile
+corner, so again the whole term belongs to one patch. Disjointness gives
+a unique vertex for each addition. Subtracting singleton counts in the
+patch removes only internal terms wholly inside it. Internal terms crossing
+the patch rim remain counted once in the initial sum.
+
+At opposite ends of an eligible edge the nonzero label is unchanged
+and its sign $\sigma$ reverses. Exactly one end attaches, giving
+$(2,8,1)+(0,1,0)=(2,9,1)$. Each special square contributes one
+full-patch correction. The total is
+\[
+ P(2B,4B,B)+E(2,9,1)-D(4,12,1),
+\]
+which is \eqref{matrix} in row notation.\hfill$\square$
+
+\lead{The ring revisited} For $d=5$ take $R=[25,31)\times[1,7)$.
+Starting at $(27,2)$, the successive steps around the ring are east,
+southeast, south, southwest, west, northwest, north and northeast.
+The eight sites exhaust the zeros of $R$. Direct counting gives the first
+row below. The other rows follow by multiplication with $M_{16}$.
+\begin{center}
+\begin{tabular}{rrrrr}\hline
+Refinements & Crop side & $P$ & $E$ & $D$\\\hline
+0&6&8&24&4\\
+1&96&288&680&148\\
+2&1,536&9,984&22,776&5,140\\
+3&24,576&344,480&782,280&177,380\\\hline
+\end{tabular}
+\end{center}
+Equation \eqref{rec} gives the same population directly,
+$40\cdot9\,984-195\cdot288+160\cdot8=344\,480$.
+\newpage
+\sect{Limits, verification and related work}
+\lead{A larger congruent scale} We have $256\equiv1\pmod5$. The first
+entry of $M_{256}(8,24,4)^{\mathsf T}$ is $4\,128$. The same
+enlarged rectangle and sample give $9\,984$ by two correct steps.
+In a zero tile of side 256 the live site $(7,8)$ touches $(7,7)$ but lies
+off both diagonals. Its XOR is 15. In a tile of side 16 it was on the
+other diagonal. The isolation argument therefore breaks down.
+Sampling still composes, and the correct matrix is $M_{16}^2$.
+
+\lead{Modulus three} Take $R=[0,2)\times[3,5)$. Its labels are
+$\left(\begin{smallmatrix}0&2\\1&2\end{smallmatrix}\right)$ modulo three.
+The single live site $(0,3)$ has counts $(1,2,0)$. At $B=4$ the proposed
+rule gives 12 sites. The following 16 offsets from $(0,12)$ in $R_4$
+are all live, and each after the first touches an earlier one.
+\[
+\begin{array}{llllllll}
+(0,0)&(1,1)&(1,2)&(2,1)&(2,2)&(0,3)&(3,0)&(3,3)\\
+(4,1)&(2,4)&(5,0)&(3,5)&(4,5)&(5,4)&(6,3)&(7,2)
+\end{array}
+\]
+This lower bound alone contradicts the population formula.
+
+\lead{Formal verification} The Lean~4 project \cite{repo} proves
+\texttt{XorDiamonds.exact\_substitution} and
+\texttt{component\_substitution}. The proofs include the finite reduction
+and global composition. The Python check is independent of the Lean build.
+\texttt{Pond.lean} checks the initial ring directly and derives the later
+counts from the theorem. It also refutes the proposed scale-256 update.
+\texttt{Counterexample.lean} proves the modulus-three lower bound.
+The scalar corollary \eqref{rec} is derived here by ordinary linear algebra.
+
+\lead{Scope of the literature search} Bumgardner used XOR modulo three
+and Kleppe illustrated several moduli including five \cite{bum,kleppe}.
+Xiao \cite{xiao} tracks connectivity in iterated constructions of fractal
+squares. The objects here are finite lattice components in arbitrary
+rectangular crops. Searches of arXiv, OpenAlex and zbMATH Open under XOR, nim-sum,
+automatic arrays and connectivity identified no prior proof of the combined
+sample and counting statements. In an OEIS snapshot \cite{oeis}, none
+of 209 primary strings of consecutive terms matched the displayed terms
+of 403,337 entries. Equivalent formulations may evade both searches.
+The source archive records the queries, including failed requests. Priority remains open.
+
+\small
+\textbf{Contributions.} Ra\'ul Sanguiao initiated and directed the investigation.
+ChatGPT helped develop the argument and drafted this text. Codex produced
+the Lean formalisation. Claude supplied review comments and numerical checks.
+The draft has not undergone independent expert review.
+\renewcommand{\refname}{\large References and software}
+\begingroup\footnotesize
+\begin{thebibliography}{9}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{bum} J. Bumgardner. \href{https://joyofprocessing.com/blog/2011/12/xor-fractal/}{XOR Fractal}. \emph{Joy of Processing}, 6 December 2011.
+\bibitem{kleppe} M. Kleppe. \href{https://x.com/aemkei/status/1378106731386040322}{[Thread on bit fields and alien art]}. Twitter thread, 2 April 2021.
+\bibitem{as} J.-P. Allouche and J. Shallit. \href{https://doi.org/10.1017/CBO9780511546563.015}{Multidimensional automatic sequences}. In \emph{Automatic Sequences}, ch.~14. Cambridge University Press, 2003.
+\bibitem{repo} R. Sanguiao. \href{https://github.com/velorek1/xor_diamonds/tree/2d81d6e2df87a6af692ab8c4996ce761bb64e090}{Modular XOR Diamonds}. GitHub, revision \texttt{2d81d6e}, 2026. Lean and Mathlib v4.24.0.
+\bibitem{xiao} J.-C. Xiao. \href{https://doi.org/10.1088/1361-6544/abd611}{Fractal squares with finitely many connected components}. \emph{Nonlinearity}, 2021. \href{https://arxiv.org/abs/1910.05745}{arXiv:1910.05745}.
+\bibitem{oeis} OEIS Foundation Inc. \href{https://oeis.org/stripped.gz}{The On-Line Encyclopedia of Integer Sequences}, displayed terms. Search run 31 December 2026. Snapshot hash and script in the source archive.
+\end{thebibliography}\endgroup
+\end{document}

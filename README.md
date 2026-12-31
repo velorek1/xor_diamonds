@@ -5,7 +5,18 @@ How many pixels will a shape gain when you draw the pattern at a finer scale? Th
 ![A gold ring of 288 connected pixels surrounded by teal XOR diamonds](assets/diamond.png)
 
 *The gold shape contains 288 pixels. It grew from a ring of eight. The image shows a crop of the modulus-five pattern.*
+## Research preprint
 
+📄 [Component Inheritance and Exact Counting Laws in Modular XOR Arrays](xor-diamonds.pdf)
+
+A six-page mathematical account of the theorem, its proof,
+worked examples and counterexamples, accompanied by a
+Lean 4 formalisation.
+
+This preprint has not undergone independent peer review.
+Mathematical priority remains open.
+
+[LaTeX source](paper/)
 ## From a line of C to a counting rule
 
 The project began with an experiment in computer graphics. Light a pixel at column `x` and row `y` when
